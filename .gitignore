@@ -1,0 +1,11 @@
+*.swp
+*.swo
+*~
+simv
+simv.daidir/
+csrc/
+*.vcd
+*.fsdb
+verdiLog/
+novas.conf
+novas.rc
