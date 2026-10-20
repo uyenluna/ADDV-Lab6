@@ -12,5 +12,11 @@ add:
 run_add:
 	./simv
 
+mac:
+	$(VCS) fp8_mult.sv fp8_add.sv fp8_mac.sv fp8_mac_tb.sv
+
+run_mac:
+	./simv
+
 clean:
 	rm -rf simv simv.daidir csrc *.fsdb ucli.key novas_dump.log
