@@ -6,87 +6,59 @@ module matmul_8x8 (
     input wire reset,
     input wire pe_reset,
     input wire start_mat_mul,
-
     output wire done_mat_mul,
 
     input wire [9:0] address_mat_a,
     input wire [9:0] address_mat_b,
     input wire [9:0] address_mat_c,
-
     input wire [7:0] address_stride_a,
     input wire [7:0] address_stride_b,
     input wire [7:0] address_stride_c,
 
-    // Two 32-bit data lanes for each input matrix
     input wire [31:0] a_data_0,
     input wire [31:0] a_data_1,
     input wire [31:0] b_data_0,
     input wire [31:0] b_data_1,
 
-    // RAM read addresses
     output wire [9:0] a_addr_0,
     output wire [9:0] a_addr_1,
     output wire [9:0] b_addr_0,
     output wire [9:0] b_addr_1,
 
-    // Output matrix RAM connections
     output wire [9:0] c_addr_0,
     output wire [9:0] c_addr_1,
     output wire [31:0] c_data_0,
     output wire [31:0] c_data_1,
     output wire c_valid_0,
     output wire c_valid_1,
-
     output wire [4:0] exception_flags
 );
 
-    // ==========================================
-    // Systolic neighbor connections
-    // ==========================================
+    // A propagates left-to-right, B propagates top-to-bottom.
+    wire [31:0] a_tl_to_tr, a_bl_to_br;
+    wire [31:0] b_tl_to_bl, b_tr_to_br;
 
-    wire [31:0] a_tl_to_tr;
-    wire [31:0] a_bl_to_br;
-    wire [31:0] b_tl_to_bl;
-    wire [31:0] b_tr_to_br;
+    // C output shifts from the right tile into the left tile.
+    wire [31:0] c_tr_to_tl, c_br_to_bl;
 
-    // C data shifting from right to left
-    wire [31:0] c_tr_to_tl;
-    wire [31:0] c_br_to_bl;
+    wire [31:0] a_tr_unused, a_br_unused;
+    wire [31:0] b_bl_unused, b_br_unused;
 
-    // Unused boundary outputs
-    wire [31:0] a_tr_unused;
-    wire [31:0] a_br_unused;
-    wire [31:0] b_bl_unused;
-    wire [31:0] b_br_unused;
+    wire [9:0] a_tr_unused_addr, a_br_unused_addr;
+    wire [9:0] b_bl_unused_addr, b_br_unused_addr;
 
-    // Unused RAM address outputs
-    wire [9:0] a_tr_unused_addr;
-    wire [9:0] a_br_unused_addr;
-    wire [9:0] b_bl_unused_addr;
-    wire [9:0] b_br_unused_addr;
+    wire [9:0] c_tr_unused_addr, c_br_unused_addr;
+    wire c_tr_unused_valid, c_br_unused_valid;
 
-    // Unused C output information
-    wire [9:0] c_tr_unused_addr;
-    wire [9:0] c_br_unused_addr;
-    wire c_tr_unused_valid;
-    wire c_br_unused_valid;
-
-    // Exception flags
-    wire [4:0] flags_tl;
-    wire [4:0] flags_tr;
-    wire [4:0] flags_bl;
-    wire [4:0] flags_br;
-
-    wire done_tl;
-    wire done_tr;
-    wire done_bl;
-    wire done_br;
+    wire [4:0] flags_tl, flags_tr, flags_bl, flags_br;
+    wire done_tl, done_tr, done_bl, done_br;
 
     assign exception_flags =
         flags_tl | flags_tr | flags_bl | flags_br;
 
     // ==========================================
-    // Top-left block
+    // TOP LEFT
+    // A from local RAM 0; B from local RAM 0.
     // ==========================================
 
     matmul_4x4_systolic u_top_left (
@@ -133,7 +105,8 @@ module matmul_8x8 (
     );
 
     // ==========================================
-    // Top-right block
+    // TOP RIGHT
+    // A from top-left; B from local RAM 1.
     // ==========================================
 
     matmul_4x4_systolic u_top_right (
@@ -154,8 +127,8 @@ module matmul_8x8 (
         .a_data(a_data_0),
         .b_data(b_data_1),
 
-        .a_data_in(32'b0),
-        .b_data_in(a_tl_to_tr),
+        .a_data_in(a_tl_to_tr),
+        .b_data_in(32'b0),
 
         .a_data_out(a_tr_unused),
         .b_data_out(b_tr_to_br),
@@ -173,14 +146,15 @@ module matmul_8x8 (
         .validity_mask_b_cols(4'b1111),
 
         .final_mat_mul_size(8'd8),
-        .a_loc(8'd1),
-        .b_loc(8'd0),
+        .a_loc(8'd0),
+        .b_loc(8'd1),
 
         .exception_flags(flags_tr)
     );
 
     // ==========================================
-    // Bottom-left block
+    // BOTTOM LEFT
+    // A from local RAM 1; B from top-left.
     // ==========================================
 
     matmul_4x4_systolic u_bottom_left (
@@ -201,8 +175,8 @@ module matmul_8x8 (
         .a_data(a_data_1),
         .b_data(b_data_0),
 
-        .a_data_in(b_tl_to_bl),
-        .b_data_in(32'b0),
+        .a_data_in(32'b0),
+        .b_data_in(b_tl_to_bl),
 
         .a_data_out(a_bl_to_br),
         .b_data_out(b_bl_unused),
@@ -220,14 +194,15 @@ module matmul_8x8 (
         .validity_mask_b_cols(4'b1111),
 
         .final_mat_mul_size(8'd8),
-        .a_loc(8'd0),
-        .b_loc(8'd1),
+        .a_loc(8'd1),
+        .b_loc(8'd0),
 
         .exception_flags(flags_bl)
     );
 
     // ==========================================
-    // Bottom-right block
+    // BOTTOM RIGHT
+    // A from bottom-left; B from top-right.
     // ==========================================
 
     matmul_4x4_systolic u_bottom_right (
@@ -248,8 +223,8 @@ module matmul_8x8 (
         .a_data(a_data_1),
         .b_data(b_data_1),
 
-        .a_data_in(b_tr_to_br),
-        .b_data_in(a_bl_to_br),
+        .a_data_in(a_bl_to_br),
+        .b_data_in(b_tr_to_br),
 
         .a_data_out(a_br_unused),
         .b_data_out(b_br_unused),
@@ -277,9 +252,7 @@ module matmul_8x8 (
     // Completion control
     // ==========================================
 
-    // 8x8 computation and output shifting
-    // require more cycles than the original 4x4.
-
+    // Provisional timing; verify by simulation.
     reg [7:0] cycle_count;
     reg done_reg;
 
