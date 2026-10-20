@@ -39,7 +39,8 @@ module matrix_multiplication(
   bram_wdata_c_ext,
   bram_we_c_ext,
   start, //starts the matmul operation
-  done  //asserts when matmul operation is complete
+  done,  //asserts when matmul operation is complete
+  exception_flags
 );
 
 	input clk;
@@ -63,6 +64,7 @@ module matrix_multiplication(
   output [`MAT_MUL_SIZE*`DWIDTH-1:0] bram_rdata_c_ext;
   input  [`MAT_MUL_SIZE*`DWIDTH-1:0] bram_wdata_c_ext;
   input  [`MASK_WIDTH-1:0] bram_we_c_ext;
+  output [4:0] exception_flags;
 	input start;
 	output done;
   
@@ -245,7 +247,8 @@ module matrix_multiplication(
         .validity_mask_b_cols(4'b1111),
         .final_mat_mul_size(8'd4),
         .a_loc(8'd0),
-        .b_loc(8'd0)
+        .b_loc(8'd0),
+        .exception_flags(exception_flags)
     );
 
 endmodule  
