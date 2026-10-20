@@ -9,3 +9,5 @@ csrc/
 verdiLog/
 novas.conf
 novas.rc
+novas_dump.log
+ucli.key
