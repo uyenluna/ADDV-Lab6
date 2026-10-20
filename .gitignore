@@ -11,3 +11,6 @@ novas.conf
 novas.rc
 novas_dump.log
 ucli.key
+*.ses
+*.ses.*
+verdiLog/
