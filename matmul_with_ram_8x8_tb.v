@@ -385,4 +385,14 @@ module matmul_8x8_tb;
 
     end
 
+    // ============================================================
+// FSDB Waveform Dump - Part III 8x8 Matrix Multiplication
+// ============================================================
+
+initial begin
+    $fsdbDumpfile("matmul_8x8.fsdb");
+    $fsdbDumpvars(0, matmul_8x8_tb);
+    $fsdbDumpMDA();
+end
+
 endmodule
