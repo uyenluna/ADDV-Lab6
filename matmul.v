@@ -99,7 +99,7 @@ module matmul_4x4_systolic(
     wire [7:0] clk_cnt_for_done;
     wire [7:0] cycles_for_matmul; 
         
-    assign cycles_for_matmul = 8'd14;
+    assign cycles_for_matmul = (3 * final_mat_mul_size) + 8'd2;
     assign clk_cnt_for_done = (cycles_for_matmul + `NUM_CYCLES_IN_MAC) ;  
 
 
