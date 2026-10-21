@@ -1,0 +1,100 @@
+@verdi rc file Version 1.0
+[General]
+saveDB = TRUE
+relativePath = FALSE
+saveSingleView = FALSE
+saveNWaveWinId = 2
+VerdiVersion = Verdi_W-2024.09-SP2-3
+[KeyNote]
+Line1 = invoke directory: /home/a33914_asu/ADDV-Lab3
+Line2 = command line: -elab /home/a33914_asu/ADDV-Lab3/simv_apb_tb.daidir/kdb.elab++ -ba 
+Line3 = current trace scope: matmul_apb_8x8_tb.u_matmul
+Line4 = memo:
+Line5 = Save Open Database Information: Yes
+Line6 = Path Option: Absolute Paths
+Line7 = Windows Option: All Windows
+[OneSearch]
+isExisted = TRUE
+[TestBench]
+ConstrViewShow = 0
+InherViewShow = 0
+FSDBMsgShow = 0
+AnnotationShow = 0
+Console = FALSE
+powerDumped = 0
+[fusa]
+fdb_server = 
+fdb_proj = 
+fdb_campaign = 
+fdb_tool = 
+[hb]
+postSimFile = /home/a33914_asu/ADDV-Lab3/matmul_apb_8x8.fsdb
+syncTime = 0
+viewport = 318 27 1065 700 0 0 291 898
+activeNode = "matmul_apb_8x8_tb.u_matmul"
+activeScope = "matmul_apb_8x8_tb.u_matmul"
+activeFile = "matmul_with_ram_apb_8x8.sv"
+interactiveMode = False
+viewType = Source
+simulatorMode = False
+sourceBeginLine = 156
+baMode = False
+srcLineNum = True
+AutoWrap = True
+IdentifyFalseLogic = False
+syncSignal = False
+traceMode = Hierarchical
+showTraceInSchema = True
+paMode = False
+funcMode = False
+powerAwareAnnot = True
+safetyAwareAnnot = True
+amsAnnot = True
+DnDtraceCrossHierOnly = True
+leadingZero = False
+signalPane = False
+SourceVerticalScrollLines = 5
+Scope1 = "matmul_apb_8x8_tb.u_matmul"
+Scope2 = "matmul_apb_8x8_tb"
+multipleSelection = 1 168 9 0 0
+sdfCheckUndef = FALSE
+simFlow = FALSE
+[hb.design]
+importCmd = "-dbdir" "/home/a33914_asu/ADDV-Lab3/simv_apb_tb.daidir" 
+invokeDir = /home/a33914_asu/ADDV-Lab3
+[hb.sourceTab.1]
+scope = matmul_apb_8x8_tb.u_matmul
+File = /home/a33914_asu/ADDV-Lab3/matmul_with_ram_apb_8x8.sv
+Line = 157
+[nMemoryManager]
+WaveformFile = /home/a33914_asu/ADDV-Lab3/matmul_apb_8x8.fsdb
+UserActionNum = 0
+nMemWindowNum = 0
+[wave.0]
+viewPort = 0 11 1065 473 290 65
+primaryWindow = TRUE
+SessionFile = /home/a33914_asu/ADDV-Lab3/part_4.ses.wave.0
+displayGrid = FALSE
+hierarchicalName = FALSE
+waveformToolTip = FALSE
+snap = TRUE
+displayLeadingZeros = FALSE
+displayGridLine = FALSE
+fixDelta = FALSE
+displayCursorMarker = FALSE
+autoUpdate = FALSE
+highlightGlitchs = FALSE
+waveformSyncCursorMarker = FALSE
+waveformSyncHorizontalRange = FALSE
+waveformSyncVerticalscroll = FALSE
+displayErrors = TRUE
+displayMsgSymbols = TRUE
+showMsgDescriptions = TRUE
+autoFit = FALSE
+displayDeltaY = FALSE
+centerCursor = FALSE
+fsaRegMask = TRUE
+fsaCoreMask = TRUE
+fsaSfsmMask = TRUE
+fsaEcrMask = TRUE
+tPropMask = TRUE
