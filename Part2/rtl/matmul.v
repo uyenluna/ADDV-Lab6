@@ -38,6 +38,8 @@ module matmul_4x4_systolic(
     a_addr,
     b_addr,
     c_addr,
+    a_mem_access,
+    b_mem_access,
     c_data_available,
     validity_mask_a_rows,
     validity_mask_a_cols_b_rows,
@@ -70,6 +72,8 @@ module matmul_4x4_systolic(
     output [`AWIDTH-1:0] a_addr;
     output [`AWIDTH-1:0] b_addr;
     output [`AWIDTH-1:0] c_addr;
+    output a_mem_access;
+    output b_mem_access;
     output c_data_available;
     input [`MASK_WIDTH-1:0] validity_mask_a_rows;
     input [`MASK_WIDTH-1:0] validity_mask_a_cols_b_rows;
@@ -99,7 +103,7 @@ module matmul_4x4_systolic(
     wire [7:0] clk_cnt_for_done;
     wire [7:0] cycles_for_matmul; 
         
-    assign cycles_for_matmul = 8'd14;
+    assign cycles_for_matmul = (3 * final_mat_mul_size) + 8'd2;
     assign clk_cnt_for_done = (cycles_for_matmul + `NUM_CYCLES_IN_MAC) ;  
 
 
@@ -155,6 +159,8 @@ module matmul_4x4_systolic(
         .start_mat_mul(start_mat_mul),
         .a_addr(a_addr),
         .b_addr(b_addr),
+        .a_mem_access(a_mem_access),
+        .b_mem_access(b_mem_access),
         .address_mat_a(address_mat_a),
         .address_mat_b(address_mat_b),
         .address_stride_a(address_stride_a),
@@ -483,6 +489,8 @@ module systolic_data_setup(
     start_mat_mul,
     a_addr,
     b_addr,
+    a_mem_access,
+    b_mem_access,
     address_mat_a,
     address_mat_b,
     address_stride_a,
@@ -511,6 +519,8 @@ module systolic_data_setup(
     input start_mat_mul;
     output [`AWIDTH-1:0] a_addr;
     output [`AWIDTH-1:0] b_addr;
+    output a_mem_access;
+    output b_mem_access;
     input [`AWIDTH-1:0] address_mat_a;
     input [`AWIDTH-1:0] address_mat_b;
     input [`ADDR_STRIDE_WIDTH-1:0] address_stride_a;
@@ -921,3 +931,4 @@ module seq_mac(a, b, out, reset, clk);
     end
 
 endmodule
+ 

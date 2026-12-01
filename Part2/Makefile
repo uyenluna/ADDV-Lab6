@@ -1,31 +1,25 @@
-VCS = vcs -full64 -sverilog -debug_access+all -kdb
-
-mult:
-	$(VCS) fp8_mult.sv fp8_mult_tb.sv
-
-run_mult:
-	./simv
-
-add:
-	$(VCS) fp8_add.sv fp8_add_tb.sv
-
-run_add:
-	./simv
-
-mac:
-	$(VCS) fp8_mult.sv fp8_add.sv fp8_mac.sv fp8_mac_tb.sv
-
-run_mac:
-	./simv
-
-matmul:
-	$(VCS) fp8_mult.sv fp8_add.sv fp8_mac.sv matmul.v matmul_with_ram.v matmul_with_ram_tb.v
-
-matmul_exception:
-	$(VCS) fp8_mult.sv fp8_add.sv fp8_mac.sv matmul.v matmul_with_ram.v matmul_exception_tb.v
-
-run_matmul:
-	./simv
-
+SHELL := /bin/bash
+.DEFAULT_GOAL := run
+VCS ?= vcs
+FLAGS := -full64 -sverilog -ntb_opts uvm-1.2 -timescale=1ns/1ps -debug_access+all -kdb
+INC := +incdir+vip/common +incdir+vip/master +incdir+vip/memory_slave
+RTL := rtl/fp8_mult.sv rtl/fp8_add.sv rtl/fp8_mac.sv rtl/matmul.v rtl/matmul_8x8.v rtl/apb_slave_8x8.sv rtl/matmul_apb_external_mem.sv
+TB := vip/common/apb_if.sv vip/common/apb_common_pkg.sv vip/master/apb_master_pkg.sv vip/memory_slave/mem_if.sv vip/memory_slave/mem_slave_pkg.sv tb/matmul_test_pkg.sv tb/testbench.sv
+ARGS ?=
+.PHONY: compile run debug clean
+compile:
+	$(VCS) $(FLAGS) $(INC) $(RTL) $(TB) -top testbench -o simv -l compile.log
+run: compile
+	./simv $(ARGS) -l run.log
+# Each debug feature gets a separate run/log for the report.
+debug: compile
+	./simv +TOPOLOGY -l topology.log
+	./simv +UVM_CONFIG_DB_TRACE +DUMP_CONFIG -l config.log
+	./simv +PRINT_COMPONENT -l component.log
+	./simv +PRINT_OBJECT -l object.log
+	./simv +UVM_OBJECTION_TRACE -l objection.log
+	./simv +UVM_PHASE_TRACE -l phase.log
+	./simv +UVM_VERBOSITY=UVM_HIGH -l verbosity.log
+	./simv +OBJECT_TRACE -l object_trace.log
 clean:
-	rm -rf simv simv.daidir csrc *.fsdb ucli.key novas_dump.log
+	rm -rf simv simv.daidir csrc *.vcd *.log ucli.key DVEfiles
