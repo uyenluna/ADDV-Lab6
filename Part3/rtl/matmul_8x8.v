@@ -25,6 +25,11 @@ module matmul_8x8 (
     output wire [9:0] b_addr_0,
     output wire [9:0] b_addr_1,
 
+    output wire a_mem_access_0,
+    output wire a_mem_access_1,
+    output wire b_mem_access_0,
+    output wire b_mem_access_1,
+
     output wire [9:0] c_addr_0,
     output wire [9:0] c_addr_1,
     output wire [31:0] c_data_0,
@@ -124,6 +129,8 @@ module matmul_8x8 (
         .a_addr(a_addr_0),
         .b_addr(b_addr_0),
         .c_addr(c_tl_addr),
+        .a_mem_access(a_mem_access_0),
+        .b_mem_access(b_mem_access_0),
         .c_data_available(c_tl_valid),
 
         .validity_mask_a_rows(4'b1111),
@@ -171,6 +178,8 @@ module matmul_8x8 (
         .a_addr(a_tr_unused_addr),
         .b_addr(b_addr_1),
         .c_addr(c_tr_unused_addr),
+        .a_mem_access(),
+        .b_mem_access(b_mem_access_1),
         .c_data_available(c_tr_valid),
 
         .validity_mask_a_rows(4'b1111),
@@ -218,6 +227,8 @@ module matmul_8x8 (
         .a_addr(a_addr_1),
         .b_addr(b_bl_unused_addr),
         .c_addr(c_bl_addr),
+        .a_mem_access(a_mem_access_1),
+        .b_mem_access(),
         .c_data_available(c_bl_valid),
 
         .validity_mask_a_rows(4'b1111),
@@ -265,6 +276,8 @@ module matmul_8x8 (
         .a_addr(a_br_unused_addr),
         .b_addr(b_br_unused_addr),
         .c_addr(c_br_unused_addr),
+        .a_mem_access(),
+        .b_mem_access(),
         .c_data_available(c_br_valid),
 
         .validity_mask_a_rows(4'b1111),
