@@ -7,3 +7,5 @@ csrc/
 ucli.key
 DVEfiles/
 obj_dir/
+simv.vdb/
+vc_hdrs.h
