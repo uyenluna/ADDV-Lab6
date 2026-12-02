@@ -23,3 +23,29 @@ debug: compile
 	./simv +OBJECT_TRACE -l object_trace.log
 clean:
 	rm -rf simv simv.daidir csrc *.vcd *.log ucli.key DVEfiles
+
+# Open-source simulation tools
+VERILATOR ?= verilator
+SURFER ?= surfer
+GTKWAVE ?= gtkwave
+
+UVM_HOME ?= $(HOME)/ADDV-labs/UVM
+UVM_PKG ?= $(UVM_HOME)/uvm_pkg_all_v2020_3_1_nodpi.svh
+
+.PHONY: verilator surfer gtkwave
+
+verilator:
+	$(VERILATOR) -Wno-fatal -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC \
+		--assert --coverage --sv -j 4 \
+		+incdir+$(UVM_HOME) +define+UVM_NO_DPI \
+		$(INC) $(UVM_PKG) $(RTL) $(TB) \
+		tb/matmul_assertions.sv \
+		--top-module testbench --binary --trace \
+		--Mdir obj_dir
+	set -o pipefail; ./obj_dir/Vtestbench $(ARGS) | tee verilator.log
+
+surfer:
+	$(SURFER) part3.vcd
+
+gtkwave:
+	$(GTKWAVE) part3.vcd

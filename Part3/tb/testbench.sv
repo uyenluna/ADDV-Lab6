@@ -61,4 +61,45 @@ module testbench;
         #200000;
         `uvm_fatal("WATCHDOG","Simulation exceeded 200 us")
     end
+        // Part 3: Controlled assertion error injection
+    initial begin
+
+        // Top-level assertion failure
+        if ($test$plusargs("INJECT_TOP")) begin
+            wait(resetn && pe_resetn);
+            wait(u_matmul.done === 1'b1);
+
+            // Allow DONE to be sampled high.
+            @(posedge clk);
+            @(negedge clk);
+
+            $display("[INJECT_TOP] Forcing DONE low at %0t", $time);
+
+            force u_matmul.done = 1'b0;
+
+            repeat (2) @(negedge clk);
+
+            release u_matmul.done;
+
+            $display("[INJECT_TOP] Released DONE at %0t", $time);
+        end
+
+        // Processing element assertion failure
+        if ($test$plusargs("INJECT_PE")) begin
+            wait(resetn && pe_resetn);
+            wait(u_matmul.start_mat_mul === 1'b1);
+
+            repeat (3) @(negedge clk);
+
+            $display("[INJECT_PE] Corrupting PE00 output A at %0t", $time);
+
+            force u_matmul.u_matmul_8x8.u_top_left.u_systolic_pe_matrix.pe00.out_a = 8'hFF;
+
+            repeat (2) @(negedge clk);
+
+            release u_matmul.u_matmul_8x8.u_top_left.u_systolic_pe_matrix.pe00.out_a;
+
+            $display("[INJECT_PE] Released PE00 output A at %0t", $time);
+        end
+    end
 endmodule
