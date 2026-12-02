@@ -1,65 +1,97 @@
-# ADDV Lab 6 — Luna Nguyen and Ava Hamilton
-
-## Work split and branches
-
-| Part | Luna (Person 1) | Ava (Person 2) | Branch |
-|---|---|---|---|
-| 1 | APB agent integration, test, screenshots, report | Use working Part 1 afterward | `part1` |
-| 2 | — | Memory agents, self-checking test, screenshots, report | `part2` |
-| 3 | Four top-level assertions, reusable PE checker/assertions, explanations | Integrate, run normal and injected-error tests, capture results | `part3` |
-| Final | Verilator/Surfer evidence, review | Assemble PDF and code ZIP with README and contribution summary | — |
-
-Lab 6 has **three** parts. Lab 3's Part4 supplies the APB RTL for Lab 6 Part1.
-Only Part1 is included here. Create the other folders when their work starts.
-
-# ADDV Lab 6 — Matmul Verification
-
-**Authors:** Luna Nguyen and Ava Hamilton  
-**Semester:** Fall 2026
+# Lab 6 Part 3 — Assertions and Checker Reuse
 
 ## Overview
 
-This lab implements UVM-based verification of an 8×8 systolic matrix multiplier with an APB control interface. The verification environment is developed across three parts, incorporating APB communication, custom memory agents, self-checking tests, and reusable SystemVerilog assertions.
+Part 3 extends the verification environment developed in Part 2 by adding SystemVerilog assertions to automatically verify the behavior of the matrix multiplier and its individual processing elements (PEs).
 
-## Repository Structure
+The assertions are reused across the design using SystemVerilog bind statements. Intentional errors are injected using force and release statements to demonstrate assertion failure detection.
 
-| Folder | Description |
+## File Structure
+
+- `rtl/` — Matrix multiplier RTL, FP8 arithmetic modules, APB slave, and external memory DUT wrapper.
+- `vip/common/` — Common APB verification files.
+- `vip/master/` — APB master agent.
+- `vip/memory_slave/` — Custom memory slave agents reused from Part 2.
+- `tb/matmul_test_pkg.sv` — UVM environment, sequences, and self-checking test.
+- `tb/testbench.sv` — DUT instantiation, waveform generation, and error injection.
+- `tb/matmul_assertions.sv` — Top-level assertions, PE assertions, and bind statements.
+- `Makefile` — VCS, Verilator, Surfer, and GTKWave targets.
+
+## Top-Level Assertions
+
+| Assertion | Description |
 |---|---|
-| `Part1/` | APB master agent integration and UVM debugging features |
-| `Part2/` | Custom memory slave agents and self-checking matrix multiplication |
-| `Part3/` | Top-level assertions, reusable PE assertions, and error injection |
+| `a_start_launch` | Verifies that START launches the multiplier two clock cycles later. |
+| `a_launch_done` | Verifies that a launched operation completes within 45 clock cycles. |
+| `a_done_hold` | Verifies that DONE remains asserted while START remains high. |
+| `a_c_write` | Verifies that matrix C writes occur during an active operation with known address and data values. |
 
-Each part contains the necessary RTL, verification files, testbench, Makefile, and README.
+## Processing Element Assertions
 
-## Part 1 — APB Master Agent
+| Assertion | Description |
+|---|---|
+| `a_forward_a` | Verifies one-cycle forwarding of input A. |
+| `a_forward_b` | Verifies one-cycle forwarding of input B. |
+| `a_reset` | Verifies that reset clears outputs, accumulator, and exception flags. |
+| `a_accumulator` | Verifies that the accumulator registers the expected FP8 adder result. |
 
-Integrates an APB master agent into the UVM verification environment. The APB sequence configures the matrix addresses and strides, starts matrix multiplication, and polls the DONE register. The testbench retains the internal RAM initialization and matrix C verification mechanism from Lab 3.
+## Assertion Reuse
 
-## Part 2 — Memory Slave Agents
+SystemVerilog bind statements attach the assertion modules to the DUT without modifying the original RTL.
 
-Modifies the DUT to expose external memory interfaces. Three custom UVM memory slave agents model matrices A, B, and C. The self-checking test generates input matrices, calculates the expected result, and compares all 64 output elements against the expected matrix C.
+The PE assertion module is automatically instantiated across all 64 processing elements in the 8×8 systolic matrix multiplier.
 
-## Part 3 — Assertions and Checker Reuse
+## Running the Normal Simulation
 
-Extends Part 2 with four top-level DUT assertions and four processing-element assertions. SystemVerilog bind statements reuse the PE assertions across all 64 processing elements. Error injection using force and release statements demonstrates assertion failure detection.
+After loading the course simulation environment in Apporto:
 
-## Tools
+```bash
+cd ~/ADDV-Lab6/Part3
+make run
+```
 
-- SystemVerilog
-- UVM
-- Synopsys VCS
-- Synopsys Verdi
-- Verilator
-- Surfer
+The normal simulation is expected to verify all 64 matrix C elements without assertion failures or UVM errors.
 
-## Running the Simulations
+## Error Injection
 
-Load the course simulation environment in Apporto, navigate to the desired part, and follow the instructions in its README.
+Top-level error injection:
 
-## References
+```bash
+make run ARGS="+INJECT_TOP"
+```
 
-- Lab 3 matrix multiplier RTL
-- APB Verification IP: https://github.com/asveske/apb_vip
-- Accellera UVM documentation
-- ADDV course materials
+This test temporarily forces the DONE signal low to demonstrate top-level assertion failure detection.
 
+Processing-element error injection:
+
+```bash
+make run ARGS="+INJECT_PE"
+```
+
+This test temporarily forces the output A signal of a processing element to an incorrect value to demonstrate PE assertion failure detection.
+
+The forced signals are subsequently restored using release statements.
+
+Assertion failures are expected during intentional error-injection simulations.
+
+## Verilator and Surfer
+
+After enabling the open-source tools:
+
+```bash
+make verilator
+make surfer
+```
+
+Verilator compiles and simulates the SystemVerilog design and UVM testbench. Surfer displays the generated waveform for signal-level verification.
+
+## Generated Files
+
+- `compile.log` — VCS compilation output.
+- `run.log` — VCS simulation results.
+- `verilator.log` — Verilator simulation results.
+- `part3.vcd` — Simulation waveform.
+
+## Verification
+
+The normal test checks the matrix multiplication results and assertion behavior. The error-injection tests demonstrate the ability of the assertions to detect incorrect DUT behavior.
