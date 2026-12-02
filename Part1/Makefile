@@ -23,3 +23,14 @@ debug: compile
 	./simv +OBJECT_TRACE -l object_trace.log
 clean:
 	rm -rf simv simv.daidir csrc *.vcd *.log ucli.key DVEfiles
+
+# Open-source tool targets
+OPEN_UVM := $(HOME)/ADDV-tools/UVM
+
+.PHONY: verilator surfer
+verilator:
+	verilator --binary --timing --trace --assert -Wno-fatal -j 4 +define+UVM_NO_DPI +incdir+$(OPEN_UVM) $(INC) $(OPEN_UVM)/uvm_pkg_all_v2020_3_1_nodpi.svh $(RTL) $(TB) --top-module testbench --Mdir obj_dir_verilator -o sim_part1
+	./obj_dir_verilator/sim_part1
+
+surfer:
+	surfer part1.vcd

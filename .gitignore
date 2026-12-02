@@ -9,3 +9,6 @@ DVEfiles/
 obj_dir/
 simv.vdb/
 vc_hdrs.h
+
+# Verilator build output
+obj_dir_verilator/
